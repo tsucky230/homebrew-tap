@@ -1,0 +1,30 @@
+name: brew test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: Homebrew/actions/setup-homebrew@main
+
+      - name: Audit
+        run: brew audit --strict --online tsucky230/tap/fds
+
+      - name: Install from source
+        run: brew install --build-from-source --verbose tsucky230/tap/fds
+
+      - name: Test
+        run: brew test --verbose tsucky230/tap/fds
+
+      - name: Uninstall
+        run: brew uninstall tsucky230/tap/fds
